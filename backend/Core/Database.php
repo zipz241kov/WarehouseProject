@@ -4,8 +4,21 @@ class Database {
     private $pdo;
 
     private function __construct() {
-        $this->pdo = new PDO('sqlite:' . __DIR__ . '/../warehouse.db');
-        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $host = 'localhost';
+        $port = '3306';
+        $db   = 'warehouse_db';
+        $user = 'root';
+        $pass = 'password';
+        $charset = 'utf8mb4';
+
+        $dsn = "mysql:host=$host;port=$port;dbname=$db;charset=$charset";
+        $options = [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ];
+
+        $this->pdo = new PDO($dsn, $user, $pass, $options);
     }
 
     public static function getInstance() {

@@ -1,4 +1,6 @@
 <?php
+ob_start();
+
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS");
@@ -10,6 +12,13 @@ require_once 'Core/Database.php';
 require_once 'Core/Response.php';
 require_once 'Core/Auth.php';
 
+require_once 'Models/BaseModel.php';
+require_once 'Models/UserModel.php';
+require_once 'Models/SettingsModel.php';
+require_once 'Models/CellModel.php';
+require_once 'Models/ProductModel.php';
+require_once 'Models/LogModel.php';
+
 require_once 'Controllers/BaseController.php';
 require_once 'Controllers/AuthController.php';
 require_once 'Controllers/SettingsController.php';
@@ -20,6 +29,10 @@ $action = $_GET['action'] ?? '';
 $data = json_decode(file_get_contents("php://input"), true);
 
 try {
+    if ($action === 'get_products') {
+        (new ProductController())->getProducts();
+    }
+
     if ($action === 'login') {
         (new AuthController())->login($data);
     }
@@ -44,9 +57,6 @@ try {
             (new CellController())->deleteCell($data);
             break;
 
-        case 'get_products':
-            (new ProductController())->getProducts();
-            break;
         case 'add_product':
             (new ProductController())->addProduct($data, $userId);
             break;

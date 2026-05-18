@@ -1,59 +1,68 @@
 <?php
+$host = 'localhost';
+$port = '3306';
+$db   = 'warehouse_db';
+$user = 'root';
+$pass = 'password';
+
 try {
-    $pdo = new PDO('sqlite:warehouse.db');
+    $pdo = new PDO("mysql:host=$host;port=$port;charset=utf8mb4", $user, $pass);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+    $pdo->exec("CREATE DATABASE IF NOT EXISTS `$db`");
+    $pdo->exec("USE `$db`");
+
     $pdo->exec("CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT UNIQUE NOT NULL,
-        password TEXT NOT NULL,
-        token TEXT
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(255) UNIQUE NOT NULL,
+        password VARCHAR(255) NOT NULL,
+        token VARCHAR(255)
     )");
 
     $hash = password_hash('admin', PASSWORD_DEFAULT);
     $token = bin2hex(random_bytes(16));
-    $pdo->exec("INSERT OR IGNORE INTO users (username, password, token) VALUES ('admin', '$hash', '$token')");
+    $pdo->exec("INSERT IGNORE INTO users (username, password, token) VALUES ('admin', '$hash', '$token')");
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS settings (
-        key TEXT PRIMARY KEY,
-        value TEXT
+        `key` VARCHAR(255) PRIMARY KEY,
+        `value` VARCHAR(255)
     )");
 
-    $pdo->exec("INSERT OR IGNORE INTO settings (key, value) VALUES ('warehouse_prefix', '01')");
+    $pdo->exec("INSERT IGNORE INTO settings (`key`, `value`) VALUES ('warehouse_prefix', '01')");
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS cells (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL UNIQUE
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(255) NOT NULL UNIQUE
     )");
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS products (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        product_key TEXT UNIQUE NOT NULL,
-        name TEXT NOT NULL,
-        cell_id INTEGER,
-        status TEXT DEFAULT 'in_stock',
-        issue_date TEXT
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        product_key VARCHAR(255) UNIQUE NOT NULL,
+        name VARCHAR(255) NOT NULL,
+        cell_id INT NULL,
+        status VARCHAR(50) DEFAULT 'in_stock',
+        issue_date DATETIME NULL
     )");
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS components (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        product_id INTEGER,
-        name TEXT NOT NULL,
-        quantity INTEGER NOT NULL,
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        product_id INT NOT NULL,
+        name VARCHAR(255) NOT NULL,
+        quantity INT NOT NULL,
         FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
     )");
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS logs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        product_key TEXT NOT NULL,
-        action TEXT NOT NULL,
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        product_key VARCHAR(255) NOT NULL,
+        action VARCHAR(255) NOT NULL,
         details TEXT,
-        user_id INTEGER,
+        user_id INT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )");
 
-    echo "База даних успішно ініціалізована! Логін і пароль за замовчуванням: admin / admin";
+    echo "База даних MySQL успішно ініціалізована!";
 } catch (PDOException $e) {
-    echo "Помилка БД: " . $e->getMessage();
+    echo $e->getMessage();
 }
 ?>

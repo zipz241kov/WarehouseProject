@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { API_URL } from '../config';
 
 
-export default function SettingsTab({ cells, warehousePrefix, setWarehousePrefix, fetchWithAuth, fetchCells, fetchProducts, showModal, onLogout }) {
+export default function SettingsTab({ cells, warehousePrefix, setWarehousePrefix, fetchWithAuth, fetchCells, fetchProducts, showModal }) {
     const [newCellName, setNewCellName] = useState('');
 
     const updatePrefix = async (e) => {
@@ -69,9 +69,6 @@ export default function SettingsTab({ cells, warehousePrefix, setWarehousePrefix
                         <button type="submit" className="bg-slate-700 text-white px-4 py-2">Зберегти</button>
                     </div>
                 </form>
-                <div className="flex flex-col items-end">
-                    <button onClick={onLogout} className="bg-red-700 text-sm text-white hover:text-red-300 px-4 py-2 mt-5 mr-0">Вийти</button>
-                </div>
             </div>
         </div>
     );

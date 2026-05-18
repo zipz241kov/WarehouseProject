@@ -1,13 +1,17 @@
 <?php
 class SettingsController extends BaseController {
+    private $settingsModel;
+
+    public function __construct() {
+        $this->settingsModel = new SettingsModel();
+    }
+
     public function getSettings() {
-        $stmt = $this->pdo->query("SELECT value FROM settings WHERE key = 'warehouse_prefix'");
-        Response::json(['prefix' => $stmt->fetchColumn()]);
+        Response::json(['prefix' => $this->settingsModel->getPrefix()]);
     }
 
     public function updateSettings($data) {
-        $stmt = $this->pdo->prepare("UPDATE settings SET value = :value WHERE key = 'warehouse_prefix'");
-        $stmt->execute(['value' => $data['prefix']]);
+        $this->settingsModel->updatePrefix($data['prefix']);
         Response::json(['success' => true]);
     }
 }

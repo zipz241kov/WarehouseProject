@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { API_URL } from '../config';
 
-export default function InventoryTab({ products, cells, fetchWithAuth, fetchProducts, openHistory, setQrModal }) {
+export default function InventoryTab({ products, cells, fetchWithAuth, fetchProducts, openHistory, setQrModal, isAdmin }) {
   const [filterKey, setFilterKey] = useState('');
   const [filterName, setFilterName] = useState('');
   const [filterCell, setFilterCell] = useState('');
@@ -24,20 +24,16 @@ export default function InventoryTab({ products, cells, fetchWithAuth, fetchProd
 
   return (
     <div>
-      <h2 className="text-lg font-bold mb-4 border-b pb-2">Реєстр всіх замовлень</h2>
+      <h2 className="text-lg font-bold mb-4 border-b pb-2">{isAdmin ? 'Реєстр всіх замовлень' : 'Товари на складі'}</h2>
       
       <div className="flex gap-4 mb-4 bg-gray-50 p-3 border border-gray-300">
         <div className="flex-1">
-          <label className="block text-xs font-bold text-gray-600 uppercase mb-1">Фільтр за ключем</label>
+          <label className="block text-xs font-bold text-gray-600 uppercase mb-1">Пошук за ключем</label>
           <input type="text" placeholder="Частина ключа..." value={filterKey} onChange={e => setFilterKey(e.target.value)} className="w-full border p-1 text-sm" />
         </div>
         <div className="flex-1">
-          <label className="block text-xs font-bold text-gray-600 uppercase mb-1">Фільтр за назвою</label>
+          <label className="block text-xs font-bold text-gray-600 uppercase mb-1">Пошук за назвою</label>
           <input type="text" placeholder="Назва виробу..." value={filterName} onChange={e => setFilterName(e.target.value)} className="w-full border p-1 text-sm" />
-        </div>
-        <div className="flex-1">
-          <label className="block text-xs font-bold text-gray-600 uppercase mb-1">Фільтр за коміркою</label>
-          <input type="text" placeholder="Назва комірки..." value={filterCell} onChange={e => setFilterCell(e.target.value)} className="w-full border p-1 text-sm" />
         </div>
       </div>
 
@@ -50,7 +46,7 @@ export default function InventoryTab({ products, cells, fetchWithAuth, fetchProd
               <th className="border p-2 min-w-[200px]">Номенклатура</th>
               <th className="border p-2">Комірка зберігання</th>
               <th className="border p-2">Статус</th>
-              <th className="border p-2">Дії</th>
+              {isAdmin && <th className="border p-2">Дії</th>}
             </tr>
           </thead>
           <tbody>
@@ -62,7 +58,7 @@ export default function InventoryTab({ products, cells, fetchWithAuth, fetchProd
                   {p.components.map((c, i) => <div key={i}>• {c.name}: {c.quantity}шт.</div>)}
                 </td>
                 <td className="border p-2">
-                  {p.status === 'in_stock' ? (
+                  {isAdmin && p.status === 'in_stock' ? (
                     <select 
                       value={p.cell_id || ''} 
                       onChange={(e) => handleUpdateProductCell(p.product_key, e.target.value)}
@@ -72,7 +68,7 @@ export default function InventoryTab({ products, cells, fetchWithAuth, fetchProd
                       {cells.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                     </select>
                   ) : (
-                    <span className="text-gray-500">{p.cell_name || 'Без комірки'}</span>
+                    <span className={!isAdmin ? 'font-bold' : 'text-gray-500'}>{p.cell_name || 'Без комірки'}</span>
                   )}
                 </td>
                 <td className="border p-2">
@@ -81,14 +77,16 @@ export default function InventoryTab({ products, cells, fetchWithAuth, fetchProd
                     <span className="text-red-700 text-xs">Видано<br/>{p.issue_date}</span>
                   }
                 </td>
-                <td className="border p-2 flex flex-col gap-1">
-                  <button onClick={() => setQrModal({ isOpen: true, key: p.product_key })} className="bg-blue-100 text-blue-800 px-2 py-1 text-xs font-bold hover:bg-blue-200">QR-код</button>
-                  <button onClick={() => openHistory(p.product_key)} className="bg-gray-200 text-gray-800 px-2 py-1 text-xs font-bold hover:bg-gray-300">Історія</button>
-                </td>
+                {isAdmin && (
+                  <td className="border p-2 flex flex-col gap-1">
+                    <button onClick={() => setQrModal({ isOpen: true, key: p.product_key })} className="bg-blue-100 text-blue-800 px-2 py-1 text-xs font-bold hover:bg-blue-200">QR-код</button>
+                    <button onClick={() => openHistory(p.product_key)} className="bg-gray-200 text-gray-800 px-2 py-1 text-xs font-bold hover:bg-gray-300">Історія</button>
+                  </td>
+                )}
               </tr>
             ))}
             {filteredProducts.length === 0 && (
-              <tr><td colSpan="6" className="border p-4 text-center text-gray-500">За вашим запитом нічого не знайдено</td></tr>
+              <tr><td colSpan={isAdmin ? 6 : 5} className="border p-4 text-center text-gray-500">За вашим запитом нічого не знайдено</td></tr>
             )}
           </tbody>
         </table>
